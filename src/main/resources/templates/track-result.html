@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Report status | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('track')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Track', 'Report status', 'This page shows status and public updates only.')}"></section>
+            <section class="tracking-result" aria-labelledby="tracking-status-heading">
+                <div class="tracking-result__heading">
+                    <div>
+                        <p class="eyebrow" th:text="${trackedReport.reportType.name() + ' · ' + trackedReport.category}">INCIDENT · STALKING</p>
+                        <h2 id="tracking-status-heading" th:text="${trackedReport.status.label}">Under review</h2>
+                    </div>
+                    <span class="threat-indicator"
+                          th:classappend="${' threat-indicator--' + #strings.toLowerCase(trackedReport.threatLevel.name())}">
+                        <span class="threat-indicator__icon" aria-hidden="true"
+                              th:text="${trackedReport.threatLevel.name() == 'LOW' ? '✓' : '!'}">!</span>
+                        <span th:text="${trackedReport.threatLevel.label}">Medium</span>
+                    </span>
+                </div>
+
+                <div class="dismissed-state" th:if="${dismissed}" role="status">
+                    <h3>Report dismissed</h3>
+                    <p>This report is no longer being reviewed.</p>
+                </div>
+                <ol class="status-stepper" aria-label="Report progress" th:unless="${dismissed}">
+                    <li th:classappend="${statusStage > 0 ? ' is-complete' : statusStage == 0 ? ' is-current' : ''}"
+                        th:attr="aria-current=${statusStage == 0 ? 'step' : null}">Received</li>
+                    <li th:classappend="${statusStage > 1 ? ' is-complete' : statusStage == 1 ? ' is-current' : ''}"
+                        th:attr="aria-current=${statusStage == 1 ? 'step' : null}">Under Review</li>
+                    <li th:classappend="${statusStage > 2 ? ' is-complete' : statusStage == 2 ? ' is-current' : ''}"
+                        th:attr="aria-current=${statusStage == 2 ? 'step' : null}">Action Taken</li>
+                    <li th:classappend="${statusStage == 3 ? ' is-current' : ''}"
+                        th:attr="aria-current=${statusStage == 3 ? 'step' : null}">Resolved</li>
+                </ol>
+
+                <p class="tracking-result__place">
+                    <span th:text="${trackedReport.place}">Campus Library</span>
+                    · Submitted
+                    <time th:datetime="${trackedReport.createdAt}"
+                          th:text="${#temporals.format(trackedReport.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-25 10:30</time>
+                </p>
+
+                <details class="threat-explanation" open>
+                    <summary>Why this level?</summary>
+                    <ul>
+                        <li th:each="reason : ${trackedReport.threatExplanation}" th:text="${reason}">
+                            Classification reason
+                        </li>
+                    </ul>
+                </details>
+            </section>
+
+            <section class="public-updates" aria-labelledby="public-updates-heading">
+                <h2 id="public-updates-heading">Public authority updates</h2>
+                <p class="muted-copy" th:if="${#lists.isEmpty(trackedReport.publicNotes)}">
+                    There are no public updates yet.
+                </p>
+                <ol class="public-note-list" th:if="${!#lists.isEmpty(trackedReport.publicNotes)}">
+                    <li th:each="note : ${trackedReport.publicNotes}">
+                        <time th:datetime="${note.createdAt}"
+                              th:text="${#temporals.format(note.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-25 10:30</time>
+                        <p th:text="${note.text}">An authority update will appear here.</p>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="contact-card" aria-labelledby="contact-card-heading">
+                <h2 id="contact-card-heading">Need help now?</h2>
+                <p>AIRRS is not an emergency service. If you are in danger, contact emergency services.</p>
+                <ul>
+                    <li><a href="tel:911">911</a></li>
+                    <li><a href="tel:177">PNP hotline 177</a></li>
+                    <li><a href="tel:09197777377">Aleng Pulis 0919 777 7377</a></li>
+                </ul>
+            </section>
+            <a class="button" th:href="@{/}">Back to Home</a>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('track')}"></nav>
+</body>
+</html>

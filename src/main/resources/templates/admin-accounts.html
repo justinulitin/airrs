@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Staff accounts | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Admin workspace', 'Staff accounts', 'Create Authority accounts and enable or disable access.')}"></section>
+            <p class="form-success" role="status" th:if="${feedbackMessage}" th:text="${feedbackMessage}"></p>
+            <div class="admin-page-actions">
+                <a class="button button--secondary" th:href="@{/admin/flagged}">Flagged posts</a>
+                <form th:action="@{/logout}" method="post">
+                    <button class="button button--secondary" type="submit">Log out</button>
+                </form>
+            </div>
+            <section class="staff-section" aria-labelledby="create-authority-heading">
+                <h2 id="create-authority-heading">Create Authority account</h2>
+                <form class="staff-form staff-form--embedded"
+                      th:action="@{/admin/accounts}" th:object="${authorityAccountForm}" method="post">
+                    <p class="form-error" role="alert" th:if="${#fields.hasGlobalErrors()}"
+                       th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                    <label class="field-label" for="authority-username">Username</label>
+                    <input class="form-control" id="authority-username" type="text"
+                           th:field="*{username}" autocomplete="off" minlength="3" maxlength="50" required>
+                    <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+                    <label class="field-label" for="authority-password">Temporary password</label>
+                    <input class="form-control" id="authority-password" type="password"
+                           th:field="*{temporaryPassword}" autocomplete="new-password" maxlength="72" required>
+                    <p class="field-error" th:if="${#fields.hasErrors('temporaryPassword')}"
+                       th:errors="*{temporaryPassword}"></p>
+                    <label class="field-label" for="authority-agency">Agency</label>
+                    <input class="form-control" id="authority-agency" type="text"
+                           th:field="*{agency}" maxlength="100" required>
+                    <p class="field-error" th:if="${#fields.hasErrors('agency')}" th:errors="*{agency}"></p>
+                    <label class="field-label" for="authority-jurisdiction">Jurisdiction</label>
+                    <input class="form-control" id="authority-jurisdiction" type="text"
+                           th:field="*{jurisdiction}" maxlength="100" required>
+                    <p class="field-error" th:if="${#fields.hasErrors('jurisdiction')}"
+                       th:errors="*{jurisdiction}"></p>
+                    <button class="button" type="submit">Create account</button>
+                </form>
+                <p class="muted-copy">The temporary password is BCrypt-hashed before storage and is not shown again.</p>
+            </section>
+            <section class="staff-section" aria-labelledby="authority-list-heading">
+                <h2 id="authority-list-heading">Authority accounts</h2>
+                <p class="muted-copy" th:if="${#lists.isEmpty(authorities)}">No Authority accounts have been created.</p>
+                <div class="account-list" th:unless="${#lists.isEmpty(authorities)}">
+                    <article class="account-card" th:each="authority : ${authorities}">
+                        <div>
+                            <h3 th:text="${authority.username}">campus-responder</h3>
+                            <p><strong>Agency:</strong> <span th:text="${authority.agency}">Campus Security</span></p>
+                            <p><strong>Jurisdiction:</strong> <span th:text="${authority.jurisdiction}">Campus Security</span></p>
+                            <span class="status-pill" th:text="${authority.enabled ? 'Enabled' : 'Disabled'}">Enabled</span>
+                        </div>
+                        <form th:if="${authority.enabled}"
+                              th:action="@{/admin/accounts/{id}/disable(id=${authority.userId})}" method="post">
+                            <button class="button button--danger" type="submit">Disable account</button>
+                        </form>
+                        <form th:unless="${authority.enabled}"
+                              th:action="@{/admin/accounts/{id}/enable(id=${authority.userId})}" method="post">
+                            <button class="button" type="submit">Enable account</button>
+                        </form>
+                    </article>
+                </div>
+            </section>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('')}"></nav>
+</body>
+</html>

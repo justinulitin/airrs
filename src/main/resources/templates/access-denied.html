@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access denied | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('403 · Staff access', 'Access denied', 'Your account does not have permission to open this staff page. You can return home or contact an authorized administrator.')}"></section>
+            <a class="button" th:href="@{/}">Return home</a>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('')}"></nav>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Safety Hub | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('safety-hub')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Safety Hub', 'Practical information, in one place', 'This area will hold safety tips, after-incident guidance, rights information, and myth-versus-fact resources.')}"></section>
+            <div class="hub-grid">
+                <a class="hub-card" th:href="@{/safety-hub/tips}">
+                    <span class="hub-card__icon" aria-hidden="true">i</span>
+                    <h2>Safety tips</h2>
+                    <p>Everyday ideas for staying aware and finding support.</p>
+                </a>
+                <a class="hub-card" th:href="@{/safety-hub/after-an-incident}">
+                    <span class="hub-card__icon" aria-hidden="true">+</span>
+                    <h2>After an incident</h2>
+                    <p>Calm, practical steps and options for seeking help.</p>
+                </a>
+                <a class="hub-card" th:href="@{/safety-hub/your-rights}">
+                    <span class="hub-card__icon" aria-hidden="true">§</span>
+                    <h2>Your rights</h2>
+                    <p>Plain-language information to review with trusted support.</p>
+                </a>
+                <a class="hub-card" th:href="@{/safety-hub/myths-and-facts}">
+                    <span class="hub-card__icon" aria-hidden="true">?</span>
+                    <h2>Myths and facts</h2>
+                    <p>Clear answers to common questions about reporting.</p>
+                </a>
+            </div>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('safety-hub')}"></nav>
+</body>
+</html>

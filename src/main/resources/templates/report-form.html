@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Report a concern | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('report')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Report', 'Share a concern safely', 'Tell us what happened and where. No account or identifying details are needed.')}"></section>
+            <p class="privacy-notice" role="note">
+                Your report is anonymous. Names and phone numbers will be masked before publication.
+                Do not include information that could identify you.
+            </p>
+            <form class="report-form" th:action="@{/report}" th:object="${reportForm}" method="post">
+                <div class="form-errors" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                    <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Please review your report.</p>
+                </div>
+                <div class="form-errors" role="alert" th:if="${#fields.hasErrors('selectionValid')}">
+                    <p th:errors="*{selectionValid}">Choose a matching category.</p>
+                </div>
+
+                <section class="report-step is-active" data-step="0" aria-labelledby="step-type-heading">
+                    <p class="eyebrow">Step 1 of 3</p>
+                    <h2 id="step-type-heading">What are you reporting?</h2>
+                    <label class="field-label" for="report-type">Report type</label>
+                    <select class="form-control" id="report-type" th:field="*{reportType}" required>
+                        <option value="">Choose a type</option>
+                        <option th:each="type : ${reportTypes}" th:value="${type}"
+                                th:text="${type.name() == 'INCIDENT' ? 'Incident' : 'Hazard'}">Incident</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('reportType')}" th:errors="*{reportType}"></p>
+                    <button class="button" type="button" data-next-step>Continue</button>
+                </section>
+
+                <section class="report-step" data-step="1" aria-labelledby="step-place-heading">
+                    <p class="eyebrow">Step 2 of 3</p>
+                    <h2 id="step-place-heading">Choose a category and place</h2>
+                    <div id="incident-category-field">
+                        <label class="field-label" for="incident-category">Incident category</label>
+                        <select class="form-control" id="incident-category" th:field="*{category}">
+                            <option value="">Choose a category</option>
+                            <option th:each="category : ${incidentCategories}" th:value="${category}"
+                                    th:text="${#strings.replace(category.name(), '_', ' ')}">Harassment</option>
+                        </select>
+                    </div>
+                    <div id="hazard-type-field">
+                        <label class="field-label" for="hazard-type">Hazard type</label>
+                        <select class="form-control" id="hazard-type" th:field="*{hazardType}">
+                            <option value="">Choose a hazard type</option>
+                            <option th:each="hazard : ${hazardTypes}" th:value="${hazard}"
+                                    th:text="${#strings.replace(hazard.name(), '_', ' ')}">Unlit path</option>
+                        </select>
+                    </div>
+                    <p class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></p>
+                    <p class="field-error" th:if="${#fields.hasErrors('hazardType')}" th:errors="*{hazardType}"></p>
+                    <label class="field-label" for="place">Place</label>
+                    <select class="form-control" id="place" th:field="*{place}" required>
+                        <option value="">Choose an area (no GPS)</option>
+                        <option th:each="placeOption : ${places}" th:value="${placeOption}"
+                                th:text="${placeOption}">Campus Gate</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('place')}" th:errors="*{place}"></p>
+                    <div class="form-navigation">
+                        <button class="button button--secondary" type="button" data-previous-step>Back</button>
+                        <button class="button" type="button" data-next-step>Continue</button>
+                    </div>
+                </section>
+
+                <section class="report-step" data-step="2" aria-labelledby="step-description-heading">
+                    <p class="eyebrow">Step 3 of 3</p>
+                    <h2 id="step-description-heading">Describe what happened</h2>
+                    <label class="field-label" for="description">Description</label>
+                    <textarea class="form-control" id="description" th:field="*{description}"
+                              rows="7" minlength="20" maxlength="1000" required
+                              aria-describedby="description-help character-count"></textarea>
+                    <p class="muted-copy" id="description-help">Use 20 to 1000 characters. Avoid names and contact details.</p>
+                    <p class="character-count" id="character-count" aria-live="polite">
+                        <span id="character-total" th:text="${reportForm.description == null ? 0 : #strings.length(reportForm.description)}">0</span>/1000 characters
+                    </p>
+                    <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+                    <div class="form-navigation">
+                        <button class="button button--secondary" type="button" data-previous-step>Back</button>
+                        <button class="button" type="submit">Submit report</button>
+                    </div>
+                </section>
+            </form>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('report')}"></nav>
+<script>
+    (() => {
+        const form = document.querySelector('.report-form');
+        const reportType = document.getElementById('report-type');
+        const incidentField = document.getElementById('incident-category-field');
+        const hazardField = document.getElementById('hazard-type-field');
+        const category = document.getElementById('incident-category');
+        const hazard = document.getElementById('hazard-type');
+        const place = document.getElementById('place');
+        const description = document.getElementById('description');
+        const steps = Array.from(document.querySelectorAll('.report-step'));
+        const count = document.getElementById('character-total');
+        let currentStep = 0;
+
+        function updateReportType() {
+            const isIncident = reportType.value === 'INCIDENT';
+            incidentField.hidden = !isIncident;
+            hazardField.hidden = !reportType.value || isIncident;
+            category.disabled = !isIncident;
+            hazard.disabled = !reportType.value || isIncident;
+            if (isIncident) {
+                hazard.value = '';
+            } else if (reportType.value) {
+                category.value = '';
+            }
+        }
+
+        function showStep(index) {
+            currentStep = index;
+            steps.forEach((step, stepIndex) => step.classList.toggle('is-active', stepIndex === index));
+            const heading = steps[index].querySelector('h2');
+            heading.focus({preventScroll: true});
+        }
+
+        function stepIsValid(index) {
+            const fields = index === 0
+                ? [reportType]
+                : index === 1
+                    ? [reportType.value === 'INCIDENT' ? category : hazard, place]
+                    : [description];
+            const invalidField = fields.find(field => !field.disabled && !field.checkValidity());
+            if (invalidField) {
+                invalidField.reportValidity();
+                return false;
+            }
+            return true;
+        }
+
+        reportType.addEventListener('change', updateReportType);
+        updateReportType();
+        form.classList.add('report-wizard-enabled');
+        steps.forEach(step => step.querySelector('h2').setAttribute('tabindex', '-1'));
+        document.querySelectorAll('[data-next-step]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (stepIsValid(currentStep)) {
+                    showStep(Math.min(currentStep + 1, steps.length - 1));
+                }
+            });
+        });
+        document.querySelectorAll('[data-previous-step]').forEach(button => {
+            button.addEventListener('click', () => showStep(Math.max(currentStep - 1, 0)));
+        });
+        description.addEventListener('input', () => {
+            count.textContent = description.value.length;
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Authority report review | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Authority workspace', 'Review report', 'Update report status, threat assessment, and public progress notes.')}"></section>
+            <p class="form-success" role="status" th:if="${feedbackMessage}" th:text="${feedbackMessage}"></p>
+            <div class="report-review-heading">
+                <a class="text-link" th:href="@{/authority/dashboard}">Back to dashboard</a>
+                <form th:action="@{/logout}" method="post">
+                    <button class="button button--secondary" type="submit">Log out</button>
+                </form>
+            </div>
+            <article class="feed-card authority-report-card">
+                <div class="feed-card__topline">
+                    <span class="category-label" th:text="${report.category + ' · ' + report.place}">STALKING · Campus Gate</span>
+                    <span class="threat-indicator"
+                          th:classappend="${'threat-indicator--' + #strings.toLowerCase(report.threatLevel.name())}"
+                          th:text="${report.threatLevel.label}">High
+                    </span>
+                </div>
+                <h2 th:text="${report.reportType == T(com.airrs.model.ReportType).INCIDENT ? 'Incident report' : 'Hazard report'}">
+                    Incident report
+                </h2>
+                <p class="feed-card__description" th:text="${report.description}">Report description.</p>
+                <p class="feed-card__place">
+                    <span th:text="${report.status.label}">Received</span> ·
+                    <time th:datetime="${report.createdAt}"
+                          th:text="${#temporals.format(report.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-25 10:00</time>
+                </p>
+                <p>Heard: <strong th:text="${report.corroborations}">0</strong>
+                    · Flags: <strong th:text="${report.flagCount}">0</strong>
+                    · Matching reports in 30 days: <strong th:text="${report.recurrenceCount}">0</strong></p>
+                <details class="threat-explanation">
+                    <summary>Threat level explanation</summary>
+                    <ul>
+                        <li th:each="reason : ${report.threatExplanation}" th:text="${reason}">Classification reason.</li>
+                    </ul>
+                </details>
+            </article>
+            <section class="staff-section authority-only" aria-labelledby="private-notes-heading">
+                <h2 id="private-notes-heading">Authority-only notes</h2>
+                <p th:if="${#strings.isEmpty(report.offenderNotes)}">No authority-only notes were supplied.</p>
+                <p th:unless="${#strings.isEmpty(report.offenderNotes)}" th:text="${report.offenderNotes}">
+                    Private notes
+                </p>
+                <p class="muted-copy">Attachments: none attached. Attachment review is not available in this version.</p>
+            </section>
+            <section class="staff-section" aria-labelledby="actions-heading">
+                <h2 id="actions-heading">Update this report</h2>
+                <form class="staff-form" th:action="@{/authority/reports/{id}/status(id=${report.reportId})}"
+                      th:object="${statusForm}" method="post">
+                    <h3>Report status</h3>
+                    <label class="field-label" for="report-status">Status</label>
+                    <select class="form-control" id="report-status" th:field="*{status}">
+                        <option value="">Choose a status</option>
+                        <option th:each="option : ${statuses}" th:value="${option}" th:text="${option.label}">Received</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></p>
+                    <p class="field-error" th:if="${#fields.hasGlobalErrors()}"
+                       th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                    <button class="button" type="submit">Save status</button>
+                </form>
+                <form class="staff-form" th:action="@{/authority/reports/{id}/threat-level(id=${report.reportId})}"
+                      th:object="${threatOverrideForm}" method="post">
+                    <h3>Override threat level</h3>
+                    <label class="field-label" for="threat-level">Threat level</label>
+                    <select class="form-control" id="threat-level" th:field="*{threatLevel}">
+                        <option value="">Choose a level</option>
+                        <option th:each="level : ${threatLevels}" th:value="${level}" th:text="${level.label}">Low</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('threatLevel')}" th:errors="*{threatLevel}"></p>
+                    <label class="field-label" for="override-reason">Reason (required)</label>
+                    <textarea class="form-control" id="override-reason" rows="3" th:field="*{reason}"
+                              maxlength="500" required></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></p>
+                    <p class="field-error" th:if="${#fields.hasGlobalErrors()}"
+                       th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                    <button class="button" type="submit">Save threat level</button>
+                </form>
+                <form class="staff-form" th:action="@{/authority/reports/{id}/public-note(id=${report.reportId})}"
+                      th:object="${publicNoteForm}" method="post">
+                    <h3>Public progress note</h3>
+                    <label class="field-label" for="public-note">Update for the reporter</label>
+                    <textarea class="form-control" id="public-note" rows="3" th:field="*{note}"
+                              maxlength="1000" required></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></p>
+                    <p class="field-error" th:if="${#fields.hasGlobalErrors()}"
+                       th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                    <button class="button" type="submit">Add public update</button>
+                </form>
+            </section>
+            <section class="staff-section" aria-labelledby="public-notes-heading">
+                <h2 id="public-notes-heading">Public notes visible to the reporter</h2>
+                <p class="muted-copy" th:if="${#lists.isEmpty(report.publicNotes)}">No public updates have been added.</p>
+                <ul class="public-notes">
+                    <li th:each="note : ${report.publicNotes}">
+                        <p th:text="${note.text}">The review has started.</p>
+                        <time th:datetime="${note.createdAt}"
+                              th:text="${#temporals.format(note.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-25 10:00</time>
+                    </li>
+                </ul>
+            </section>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('')}"></nav>
+</body>
+</html>

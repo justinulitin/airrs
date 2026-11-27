@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Safety Hub | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('safety-hub')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section class="page-intro">
+                <p class="eyebrow">Safety Hub</p>
+                <h1 th:text="${sectionTitle}">Section</h1>
+                <p class="page-intro__description" th:text="${sectionDescription}">Information and options.</p>
+            </section>
+
+            <div class="safety-tip-groups" th:if="${tipGroups != null}">
+                <section th:each="group : ${tipGroups}" class="safety-tip-group">
+                    <h2 th:text="${#strings.capitalize(group.key)}">Commuting</h2>
+                    <div class="hub-grid">
+                        <article class="hub-card safety-tip-card" th:each="tip : ${group.value}">
+                            <h3 th:text="${tip.title}">Tip title</h3>
+                            <p class="safety-tip-text" th:text="${tip.text}">An optional safety idea.</p>
+                        </article>
+                    </div>
+                </section>
+            </div>
+            <div class="hub-grid" th:unless="${tipGroups != null}">
+                <article class="hub-card safety-tip-card" th:each="tip : ${tips}">
+                    <h2 th:text="${tip.title}">Information title</h2>
+                    <p class="safety-tip-text" th:text="${tip.text}">Information and options.</p>
+                </article>
+            </div>
+
+            <section class="contact-card safety-hub-hotlines" aria-labelledby="safety-hotlines-heading">
+                <h2 id="safety-hotlines-heading">Emergency and support contacts</h2>
+                <p>If you need immediate help, you may contact:</p>
+                <ul>
+                    <li><a href="tel:911">911</a></li>
+                    <li><a href="tel:177">PNP hotline 177</a></li>
+                    <li><a href="tel:09197777377">Aleng Pulis 0919 777 7377</a></li>
+                </ul>
+                <p>AIRRS is not an emergency service. In immediate danger, call <a href="tel:911">911</a>.</p>
+            </section>
+            <a class="button button--secondary" th:href="@{/}">Back to Home</a>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('safety-hub')}"></nav>
+</body>
+</html>

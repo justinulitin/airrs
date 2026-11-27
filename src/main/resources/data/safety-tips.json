@@ -1,0 +1,158 @@
+[
+  {
+    "tipId": "tip-commuting-1",
+    "section": "TIPS",
+    "subsection": "commuting",
+    "title": "Plan a route that feels comfortable",
+    "text": "You may want to choose a route with open businesses, campus areas, or other places where you feel comfortable asking for help."
+  },
+  {
+    "tipId": "tip-commuting-2",
+    "section": "TIPS",
+    "subsection": "commuting",
+    "title": "Share travel details if you choose",
+    "text": "Some people find it helpful to tell a trusted person when they expect to arrive. You can decide what information, if any, to share."
+  },
+  {
+    "tipId": "tip-commuting-3",
+    "section": "TIPS",
+    "subsection": "commuting",
+    "title": "Keep support options easy to reach",
+    "text": "You may want to save emergency contacts or keep your phone accessible in a way that feels safe for you."
+  },
+  {
+    "tipId": "tip-campus-1",
+    "section": "TIPS",
+    "subsection": "campus",
+    "title": "Notice places where you feel at ease",
+    "text": "You may want to identify staffed offices, security desks, or busy shared areas that you could visit if you want company or support."
+  },
+  {
+    "tipId": "tip-campus-2",
+    "section": "TIPS",
+    "subsection": "campus",
+    "title": "Ask about available support",
+    "text": "Some students find it helpful to learn which campus offices can explain support options, without deciding in advance what to do."
+  },
+  {
+    "tipId": "tip-campus-3",
+    "section": "TIPS",
+    "subsection": "campus",
+    "title": "Choose company that feels supportive",
+    "text": "If you prefer, you may arrange to walk with a friend or classmate. This is an option, not something you are responsible for doing."
+  },
+  {
+    "tipId": "tip-online-1",
+    "section": "TIPS",
+    "subsection": "online",
+    "title": "Review your privacy settings",
+    "text": "You may want to review who can see your posts, location, and contact details, and change settings if that feels useful."
+  },
+  {
+    "tipId": "tip-online-2",
+    "section": "TIPS",
+    "subsection": "online",
+    "title": "Keep unwanted messages if you choose",
+    "text": "Some people save screenshots or message details in a private place in case they want to refer to them later. You can choose what feels right for you."
+  },
+  {
+    "tipId": "tip-online-3",
+    "section": "TIPS",
+    "subsection": "online",
+    "title": "Use platform support tools",
+    "text": "You may consider muting, blocking, or reporting an account through the platform. You can also ask someone you trust to sit with you while you decide."
+  },
+  {
+    "tipId": "tip-followed-1",
+    "section": "TIPS",
+    "subsection": "being followed",
+    "title": "Move toward a place with other people",
+    "text": "If you feel unsafe, you may choose to go to an open, staffed, or busier place that feels accessible to you."
+  },
+  {
+    "tipId": "tip-followed-2",
+    "section": "TIPS",
+    "subsection": "being followed",
+    "title": "Contact someone you trust",
+    "text": "Some people find it helpful to call or message a trusted person and let them know what is happening, if it is safe to do so."
+  },
+  {
+    "tipId": "tip-followed-3",
+    "section": "TIPS",
+    "subsection": "being followed",
+    "title": "Consider emergency help",
+    "text": "If you believe there is immediate danger, you may call 911 or ask someone nearby to contact emergency services."
+  },
+  {
+    "tipId": "after-incident-safety",
+    "section": "AFTER_INCIDENT",
+    "title": "Find a place that feels safer",
+    "text": "You may want to move somewhere you feel safer or ask a trusted person to stay with you. If there is immediate danger, consider calling 911."
+  },
+  {
+    "tipId": "after-incident-medical",
+    "section": "AFTER_INCIDENT",
+    "title": "Consider medical care",
+    "text": "If you are hurt or worried about your health, you may seek medical care. A health professional can discuss care options with you."
+  },
+  {
+    "tipId": "after-incident-evidence",
+    "section": "AFTER_INCIDENT",
+    "title": "Preserve information if you want to",
+    "text": "If it feels manageable, you may keep messages, screenshots, or notes about what you remember. You do not have to gather evidence before asking for help."
+  },
+  {
+    "tipId": "after-incident-trusted-person",
+    "section": "AFTER_INCIDENT",
+    "title": "Talk with someone you trust",
+    "text": "You may choose to talk with a friend, family member, counselor, or another person who can listen and respect your choices."
+  },
+  {
+    "tipId": "after-incident-reporting",
+    "section": "AFTER_INCIDENT",
+    "title": "Explore reporting and support options",
+    "text": "You may ask a campus or barangay support office about its process, or make an anonymous report through AIRRS. Reporting is your choice. AIRRS is not an emergency service."
+  },
+  {
+    "tipId": "rights-ra11313",
+    "section": "YOUR_RIGHTS",
+    "title": "Safe Spaces Act (RA 11313)",
+    "text": "The Safe Spaces Act addresses gender-based sexual harassment in public spaces, online spaces, workplaces, and educational or training institutions. It sets protections and responsibilities for individuals and institutions, and provides ways to report concerns. The support or process that applies can depend on the situation.\n\nSummary only, not legal advice.\nSource: Safe Spaces Act (RA 11313)"
+  },
+  {
+    "tipId": "myth-fault-clothing",
+    "section": "MYTHS_FACTS",
+    "title": "Myth: Clothing causes harassment.",
+    "text": "Fact: Responsibility belongs to the person choosing to harass someone. Clothing does not make harassment acceptable."
+  },
+  {
+    "tipId": "myth-fault-location",
+    "section": "MYTHS_FACTS",
+    "title": "Myth: Being out late makes it the person's fault.",
+    "text": "Fact: Being in a particular place or at a particular time does not make someone responsible for another person's actions."
+  },
+  {
+    "tipId": "myth-fault-resistance",
+    "section": "MYTHS_FACTS",
+    "title": "Myth: If someone did not fight back, it was consent.",
+    "text": "Fact: People can respond to fear in many ways, including freezing or staying quiet. A lack of visible resistance is not consent."
+  },
+  {
+    "tipId": "myth-fault-delay",
+    "section": "MYTHS_FACTS",
+    "title": "Myth: A delayed report means the incident did not happen.",
+    "text": "Fact: People may need time or support before speaking about an experience. Timing alone does not establish whether a report is true or false."
+  },
+  {
+    "tipId": "myth-fault-stranger",
+    "section": "MYTHS_FACTS",
+    "title": "Myth: Harassment only happens with strangers.",
+    "text": "Fact: Harm can involve someone a person knows. A relationship does not make harassment acceptable."
+  },
+  {
+    "tipId": "myth-fault-proof",
+    "section": "MYTHS_FACTS",
+    "title": "Myth: Someone must have perfect proof to deserve support.",
+    "text": "Fact: A person can ask for care or support even if they are unsure about reporting or do not have evidence. Support does not require blame or judgment."
+  }
+]

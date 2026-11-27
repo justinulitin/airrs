@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Track a report | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('track')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Track', 'Check report progress', 'Enter the one-time tracking code you saved after submitting your report.')}"></section>
+            <form class="tracking-form" th:action="@{/track}" th:object="${trackingForm}" method="post">
+                <div class="form-errors" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                    <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">We couldn't find that code.</p>
+                </div>
+                <label class="field-label" for="tracking-code-input">Tracking code</label>
+                <input class="form-control tracking-code-input" id="tracking-code-input" type="text"
+                       th:field="*{trackingCode}" maxlength="32" required
+                       autocomplete="off" autocapitalize="characters" spellcheck="false"
+                       aria-describedby="tracking-help">
+                <p class="field-error" th:if="${#fields.hasErrors('trackingCode')}" th:errors="*{trackingCode}"></p>
+                <p class="muted-copy" id="tracking-help">The code looks like JD-7K3Q-9XPM. Spaces at the beginning and end are ignored.</p>
+                <button class="button" type="submit">Find my report</button>
+            </form>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('track')}"></nav>
+<script>
+    const trackingForm = document.querySelector('.tracking-form');
+    const trackingCodeInput = document.getElementById('tracking-code-input');
+    trackingCodeInput.addEventListener('input', () => {
+        trackingCodeInput.value = trackingCodeInput.value.toUpperCase();
+    });
+    trackingForm.addEventListener('submit', () => {
+        trackingCodeInput.value = trackingCodeInput.value.trim().toUpperCase();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Staff login | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Staff access', 'Authority and Admin login', 'Sign in to review reports or manage staff accounts. Reporters never need an account.')}"></section>
+            <form class="staff-form" th:action="@{/login}" th:object="${loginForm}" method="post">
+                <p class="form-error" role="alert" th:if="${loginError}" th:text="${loginError}"></p>
+                <label class="field-label" for="username">Username</label>
+                <input class="form-control" id="username" type="text" th:field="*{username}"
+                       autocomplete="username" required>
+                <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+                <label class="field-label" for="password">Password</label>
+                <input class="form-control" id="password" type="password" th:field="*{password}"
+                       autocomplete="current-password" required>
+                <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+                <button class="button" type="submit">Sign in</button>
+            </form>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('')}"></nav>
+</body>
+</html>

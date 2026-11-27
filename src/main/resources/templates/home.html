@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('AIRRS Safety Feed')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('home')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Anonymous support', 'A safer way to be heard', 'Share a concern, follow its progress, and find practical safety information.')}"></section>
+            <p class="feedback-message" role="status" th:if="${feedbackMessage != null}"
+               th:text="${feedbackMessage}"></p>
+            <section class="feed-section" aria-labelledby="feed-heading">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Community updates</p>
+                        <h2 id="feed-heading">Safety Feed</h2>
+                    </div>
+                    <a class="text-link" th:href="@{/report}">Make a report</a>
+                </div>
+
+                <details class="mobile-filters">
+                    <summary>Filter safety reports</summary>
+                    <div th:replace="~{fragments/layout :: feed-filters(
+                        ${feedCategories}, ${places}, ${threatLevels},
+                        ${selectedCategory}, ${selectedPlace}, ${selectedLevel})}"></div>
+                </details>
+
+                <p class="empty-feed" th:if="${#lists.isEmpty(feedItems)}">
+                    There are no matching reports yet. Share a concern to help the community stay informed.
+                </p>
+                <div class="feed-list" th:if="${!#lists.isEmpty(feedItems)}">
+                    <article class="feed-card" th:each="item : ${feedItems}">
+                        <div class="feed-card__topline">
+                            <span class="category-label"
+                                  th:text="${#strings.toLowerCase(item.report.reportType.name()) + ' · ' + #strings.replace(item.report.category, '_', ' ')}">
+                                Incident · HARASSMENT
+                            </span>
+                            <span class="threat-indicator"
+                                  th:classappend="${' threat-indicator--' + #strings.toLowerCase(item.report.threatLevel.name())}">
+                                <span class="threat-indicator__icon" aria-hidden="true"
+                                      th:text="${item.report.threatLevel.name() == 'LOW' ? '✓' : '!'}">✓</span>
+                                <span th:text="${item.report.threatLevel.label}">Low</span>
+                            </span>
+                        </div>
+                        <p class="feed-card__description" th:text="${item.report.description}">
+                            A privacy-filtered report description.
+                        </p>
+                        <div class="feed-card__metadata">
+                            <span class="feed-card__place" th:text="${item.report.place}">Campus Gate</span>
+                            <time th:datetime="${item.report.createdAt}" th:text="${item.timeAgo}">Just now</time>
+                        </div>
+                        <details class="threat-explanation">
+                            <summary>Why this level?</summary>
+                            <ul>
+                                <li th:each="reason : ${item.report.threatExplanation}" th:text="${reason}">
+                                    Classification reason
+                                </li>
+                            </ul>
+                        </details>
+                        <div class="feed-card__actions">
+                            <form method="post"
+                                  th:action="@{/reports/{reportId}/heard(reportId=${item.report.reportId})}">
+                                <button class="button button--secondary" type="submit">
+                                    Heard <span th:text="${item.report.corroborations}">0</span>
+                                </button>
+                            </form>
+                            <form method="post"
+                                  th:action="@{/reports/{reportId}/flag(reportId=${item.report.reportId})}">
+                                <button class="flag-link" type="submit">Flag</button>
+                            </form>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('home')}"></nav>
+</body>
+</html>

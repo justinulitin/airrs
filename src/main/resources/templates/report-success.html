@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Report received | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('report')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Report', 'Your report was received', 'Save the tracking code now so you can follow up later.')}"></section>
+            <section class="success-card" aria-labelledby="tracking-code-heading">
+                <h2 id="tracking-code-heading">Your one-time tracking code</h2>
+                <p>This code is shown only once. Keep it somewhere private.</p>
+                <div class="tracking-code-box">
+                    <code id="tracking-code" th:text="${trackingCode}">JD-7K3Q-9XPM</code>
+                    <button class="button button--secondary" id="copy-code" type="button">Copy code</button>
+                </div>
+                <p class="code-warning">We cannot recover this code.</p>
+                <p id="copy-status" class="muted-copy" role="status" aria-live="polite"></p>
+                <a class="button" th:href="@{/}">Back to Home</a>
+            </section>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('report')}"></nav>
+<script>
+    document.getElementById('copy-code').addEventListener('click', async () => {
+        const code = document.getElementById('tracking-code').textContent.trim();
+        const status = document.getElementById('copy-status');
+        try {
+            await navigator.clipboard.writeText(code);
+            status.textContent = 'Tracking code copied.';
+        } catch (error) {
+            status.textContent = 'Copy is unavailable. Select the code above and copy it manually.';
+        }
+    });
+</script>
+</body>
+</html>

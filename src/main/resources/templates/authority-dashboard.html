@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Authority dashboard | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Authority workspace', 'Report review dashboard', 'Reports and recurrence alerts routed to your assigned jurisdiction.')}"></section>
+            <form class="staff-logout" th:action="@{/logout}" method="post">
+                <button class="button button--secondary" type="submit">Log out</button>
+            </form>
+            <section class="recurrence-alerts" aria-labelledby="recurrence-alerts-heading">
+                <h2 id="recurrence-alerts-heading">Recurrence Alerts</h2>
+                <p class="muted-copy" th:if="${#lists.isEmpty(recurrenceAlerts)}">No recurrence alerts at this time.</p>
+                <article class="recurrence-alert" th:each="alert : ${recurrenceAlerts}">
+                    <div class="recurrence-alert__heading">
+                        <span class="recurrence-alert__label">Recurrence Alert</span>
+                        <span class="status-pill" th:text="${alert.acknowledged ? 'Acknowledged' : 'Needs review'}">Needs review</span>
+                    </div>
+                    <h3 th:text="${alert.summary}">3 STALKING reports at Campus Gate.</h3>
+                    <p>
+                        <strong th:text="${alert.count}">3</strong> reports from
+                        <time th:datetime="${alert.windowStart}"
+                              th:text="${#temporals.format(alert.windowStart, 'yyyy-MM-dd')}">2026-11-01</time>
+                        to
+                        <time th:datetime="${alert.windowEnd}"
+                              th:text="${#temporals.format(alert.windowEnd, 'yyyy-MM-dd')}">2026-11-25</time>
+                    </p>
+                    <a class="text-link" th:href="@{/authority/dashboard(place=${alert.place})} + '#hotspots'">
+                        View this area in hotspots
+                    </a>
+                </article>
+            </section>
+            <section id="hotspots" class="staff-section" aria-labelledby="hotspots-heading">
+                <h2 id="hotspots-heading">Hotspots by place and category</h2>
+                <p class="muted-copy" th:if="${#arrays.isEmpty(hotspots.places)}">
+                    No reports are available for this jurisdiction yet.
+                </p>
+                <div class="table-scroll" th:unless="${#arrays.isEmpty(hotspots.places)}">
+                    <table class="hotspot-table">
+                        <caption>Number of routed reports for each place and category</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col">Place</th>
+                            <th scope="col" th:each="category : ${hotspots.categories}"
+                                th:text="${#strings.replace(category, '_', ' ')}">STALKING</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="hotspotPlace, rowStat : ${hotspots.places}">
+                            <th scope="row" th:text="${hotspotPlace}">Campus Gate</th>
+                            <td th:each="category, columnStat : ${hotspots.categories}"
+                                th:text="${hotspots.counts[rowStat.index][columnStat.index]}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="staff-section" aria-labelledby="reports-heading">
+                <div class="section-heading">
+                    <h2 id="reports-heading">Routed reports</h2>
+                </div>
+                <form class="staff-filters" th:action="@{/authority/dashboard}" method="get">
+                    <label class="field-label" for="urgency">Urgency</label>
+                    <select class="form-control" id="urgency" name="urgency">
+                        <option value="">All levels</option>
+                        <option th:each="level : ${threatLevels}" th:value="${level.name()}"
+                                th:selected="${level.name() == selectedUrgency}" th:text="${level.label}">Low</option>
+                    </select>
+                    <label class="field-label" for="status">Status</label>
+                    <select class="form-control" id="status" name="status">
+                        <option value="">All statuses</option>
+                        <option th:each="option : ${statuses}" th:value="${option.name()}"
+                                th:selected="${option.name() == selectedStatus}" th:text="${option.label}">Received</option>
+                    </select>
+                    <label class="field-label" for="place">Place</label>
+                    <select class="form-control" id="place" name="place">
+                        <option value="">All places</option>
+                        <option th:each="option : ${places}" th:value="${option}"
+                                th:selected="${option == selectedPlace}" th:text="${option}">Campus Gate</option>
+                    </select>
+                    <button class="button button--secondary" type="submit">Apply filters</button>
+                </form>
+                <p class="muted-copy" th:if="${#lists.isEmpty(reports)}">No reports match these filters.</p>
+                <div class="table-scroll" th:unless="${#lists.isEmpty(reports)}">
+                    <table class="authority-table">
+                        <caption>Reports routed to your authority jurisdiction</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col">Report</th>
+                            <th scope="col">Place</th>
+                            <th scope="col">Urgency</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Recurrence</th>
+                            <th scope="col">Received</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="report : ${reports}">
+                            <td data-label="Report">
+                                <span th:text="${#strings.replace(report.category, '_', ' ')}">STALKING</span>
+                                <a class="text-link" th:href="@{/authority/reports/{id}(id=${report.reportId})}">
+                                    Review report
+                                </a>
+                            </td>
+                            <td data-label="Place" th:text="${report.place}">Campus Gate</td>
+                            <td data-label="Urgency">
+                                <span class="threat-indicator"
+                                      th:classappend="${'threat-indicator--' + #strings.toLowerCase(report.threatLevel.name())}"
+                                      th:text="${report.threatLevel.label}">Medium</span>
+                            </td>
+                            <td data-label="Status" th:text="${report.status.label}">Received</td>
+                            <td data-label="Recurrence" th:text="${report.recurrenceCount}">0</td>
+                            <td data-label="Received" th:text="${#temporals.format(report.createdAt, 'yyyy-MM-dd HH:mm')}">
+                                2026-11-25
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('')}"></nav>
+</body>
+</html>

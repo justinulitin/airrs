@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Flagged posts | AIRRS')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+<section th:replace="~{fragments/layout :: emergency-banner}"></section>
+<div class="page-shell">
+    <div class="content-layout">
+        <main id="main-content" class="main-content">
+            <section th:replace="~{fragments/layout :: pageIntro('Admin workspace', 'Flagged posts', 'Only reports and comments with active flags appear in this review queue.')}"></section>
+            <p class="form-success" role="status" th:if="${feedbackMessage}" th:text="${feedbackMessage}"></p>
+            <div class="admin-page-actions">
+                <a class="button button--secondary" th:href="@{/admin/accounts}">Manage authority accounts</a>
+                <form th:action="@{/logout}" method="post">
+                    <button class="button button--secondary" type="submit">Log out</button>
+                </form>
+            </div>
+            <section class="moderation-queue" aria-labelledby="queue-heading">
+                <h2 id="queue-heading">Flagged content awaiting review</h2>
+                <p class="muted-copy" th:if="${#lists.isEmpty(flaggedPosts)}">There are no flagged posts to review.</p>
+                <article class="feed-card moderation-card" th:each="post : ${flaggedPosts}">
+                    <div class="feed-card__topline">
+                        <span class="category-label"
+                              th:text="${post.targetType.name() + ' · ' + post.category + ' · ' + post.place}">
+                            REPORT · STALKING · Campus Gate
+                        </span>
+                        <span class="status-pill">
+                            <span th:text="${post.flagCount}">3</span> flags
+                        </span>
+                    </div>
+                    <p class="feed-card__description" th:text="${post.text}">Flagged public content.</p>
+                    <p class="feed-card__place">
+                        <time th:datetime="${post.createdAt}"
+                              th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">
+                            2026-11-25 10:00
+                        </time>
+                    </p>
+                    <div class="moderation-actions" th:if="${post.targetType.name() == 'REPORT'}">
+                        <form th:action="@{/admin/reports/{id}/keep(id=${post.targetId})}" method="post">
+                            <button class="button button--secondary" type="submit">Keep post</button>
+                        </form>
+                        <form class="moderation-remove-form"
+                              th:action="@{/admin/reports/{id}/remove(id=${post.targetId})}"
+                              th:object="${moderationForm}" method="post">
+                            <label class="field-label" th:for="${'report-reason-' + post.targetId}">
+                                Removal reason (required)
+                            </label>
+                            <textarea class="form-control" th:id="${'report-reason-' + post.targetId}"
+                                      th:field="*{reason}" rows="2" maxlength="300" required></textarea>
+                            <p class="field-error" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></p>
+                            <p class="field-error" th:if="${#fields.hasGlobalErrors()}"
+                               th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                            <button class="button button--danger" type="submit">Remove (proven false)</button>
+                        </form>
+                    </div>
+                    <div class="moderation-actions" th:if="${post.targetType.name() == 'COMMENT'}">
+                        <form th:action="@{/admin/comments/{id}/keep(id=${post.targetId})}" method="post">
+                            <button class="button button--secondary" type="submit">Keep post</button>
+                        </form>
+                        <form class="moderation-remove-form"
+                              th:action="@{/admin/comments/{id}/remove(id=${post.targetId})}"
+                              th:object="${moderationForm}" method="post">
+                            <label class="field-label" th:for="${'comment-reason-' + post.targetId}">
+                                Removal reason (required)
+                            </label>
+                            <textarea class="form-control" th:id="${'comment-reason-' + post.targetId}"
+                                      th:field="*{reason}" rows="2" maxlength="300" required></textarea>
+                            <p class="field-error" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></p>
+                            <p class="field-error" th:if="${#fields.hasGlobalErrors()}"
+                               th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                            <button class="button button--danger" type="submit">Remove (proven false)</button>
+                        </form>
+                    </div>
+                </article>
+            </section>
+            <section class="moderation-audit" aria-labelledby="audit-heading">
+                <h2 id="audit-heading">Moderation audit</h2>
+                <p class="muted-copy" th:if="${#lists.isEmpty(auditTrail)}">No moderation decisions have been recorded.</p>
+                <ul class="simple-list" th:unless="${#lists.isEmpty(auditTrail)}">
+                    <li th:each="decision : ${auditTrail}">
+                        <strong th:text="${decision.action.name() + ' · ' + decision.targetType.name()}">REMOVED · REPORT</strong>
+                        <span> — </span>
+                        <span th:text="${decision.reason}">Moderation reason.</span>
+                        <time th:datetime="${decision.createdAt}"
+                              th:text="${#temporals.format(decision.createdAt, 'yyyy-MM-dd HH:mm')}">
+                            2026-11-25 10:00
+                        </time>
+                    </li>
+                </ul>
+            </section>
+        </main>
+        <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: mobile-nav('')}"></nav>
+</body>
+</html>

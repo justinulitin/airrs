@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">AIRRS | I Am Jane Doe</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="site-header" th:fragment="header(activePage)">
+    <div class="site-header__inner">
+        <a class="site-brand" th:href="@{/}" aria-label="I Am Jane Doe home">
+            <!-- PLACEHOLDER: replace with wireframe asset -->
+            <span class="site-brand__mark" aria-hidden="true">JD</span>
+            <span class="site-brand__name">I Am Jane Doe</span>
+        </a>
+        <nav class="primary-nav" th:replace="~{fragments/layout :: primary-nav(${activePage})}"></nav>
+    </div>
+</header>
+
+<nav class="primary-nav" th:fragment="primary-nav(activePage)" aria-label="Main navigation">
+    <a class="nav-link" th:href="@{/}"
+       th:classappend="${activePage == 'home'} ? ' is-active' : ''"
+       th:attr="aria-current=${activePage == 'home'} ? 'page' : null">
+        <span class="nav-link__icon" aria-hidden="true">⌂</span><span>Home</span>
+    </a>
+    <a class="nav-link nav-link--report" th:href="@{/report}"
+       th:classappend="${activePage == 'report'} ? ' is-active' : ''"
+       th:attr="aria-current=${activePage == 'report'} ? 'page' : null">
+        <span class="nav-link__icon" aria-hidden="true">+</span><span>Report</span>
+    </a>
+    <a class="nav-link" th:href="@{/track}"
+       th:classappend="${activePage == 'track'} ? ' is-active' : ''"
+       th:attr="aria-current=${activePage == 'track'} ? 'page' : null">
+        <span class="nav-link__icon" aria-hidden="true">⌕</span><span>Track</span>
+    </a>
+    <a class="nav-link" th:href="@{/safety-hub}"
+       th:classappend="${activePage == 'safety-hub'} ? ' is-active' : ''"
+       th:attr="aria-current=${activePage == 'safety-hub'} ? 'page' : null">
+        <span class="nav-link__icon" aria-hidden="true">◇</span><span>Safety Hub</span>
+    </a>
+</nav>
+
+<section class="emergency-strip" th:fragment="emergency-banner"
+         role="note" aria-label="Emergency contacts">
+    <span class="emergency-strip__label">Emergency contacts</span>
+    <a href="tel:911">911</a>
+    <a href="tel:177">PNP 177</a>
+    <a href="tel:09197777377">Aleng Pulis 0919 777 7377</a>
+</section>
+
+<aside class="sidebar" th:fragment="sidebar" aria-label="Feed filters and safety notice">
+    <section class="sidebar-card" th:if="${showFeedFilters}">
+        <h2 class="sidebar-card__title">Safety Feed filters</h2>
+        <div th:replace="~{fragments/layout :: feed-filters(
+            ${feedCategories}, ${places}, ${threatLevels},
+            ${selectedCategory}, ${selectedPlace}, ${selectedLevel})}"></div>
+    </section>
+    <section class="sidebar-card sidebar-card--notice">
+        <h2 class="sidebar-card__title">Please remember</h2>
+        <p>AIRRS is not an emergency service. In immediate danger, call <a href="tel:911">911</a>.</p>
+    </section>
+</aside>
+
+<form class="feed-filters" th:fragment="feed-filters(categories, places, levels, selectedCategory, selectedPlace, selectedLevel)"
+      th:action="@{/}" method="get">
+    <label class="field-label" for="filter-category">Category</label>
+    <select id="filter-category" class="form-control" name="category">
+        <option value="">All categories</option>
+        <option th:each="category : ${categories}" th:value="${category}"
+                th:selected="${category == selectedCategory}"
+                th:text="${#strings.replace(category, '_', ' ')}">HARASSMENT</option>
+    </select>
+    <label class="field-label" for="filter-place">Place</label>
+    <select id="filter-place" class="form-control" name="place">
+        <option value="">All areas</option>
+        <option th:each="place : ${places}" th:value="${place}"
+                th:selected="${place == selectedPlace}" th:text="${place}">Campus Gate</option>
+    </select>
+    <label class="field-label" for="filter-level">Threat level</label>
+    <select id="filter-level" class="form-control" name="level">
+        <option value="">All threat levels</option>
+        <option th:each="level : ${levels}" th:value="${level.name()}"
+                th:selected="${level.name() == selectedLevel}" th:text="${level.label}">Low</option>
+    </select>
+    <button class="button button--secondary button--full" type="submit">Apply filters</button>
+</form>
+
+<section class="page-intro" th:fragment="pageIntro(eyebrow, title, description)">
+    <p class="eyebrow" th:text="${eyebrow}">AIRRS</p>
+    <h1 th:text="${title}">Page title</h1>
+    <p class="page-intro__description" th:text="${description}">Page introduction.</p>
+</section>
+
+<nav class="mobile-nav" th:fragment="mobile-nav(activePage)" aria-label="Mobile navigation">
+    <a class="mobile-nav__link" th:href="@{/}"
+       th:classappend="${activePage == 'home'} ? ' is-active' : ''"
+       th:attr="aria-current=${activePage == 'home'} ? 'page' : null">
+        <span class="mobile-nav__icon" aria-hidden="true">⌂</span><span>Home</span>
+    </a>
+    <a class="mobile-nav__link mobile-nav__link--report" th:href="@{/report}"
+       th:classappend="${activePage == 'report'} ? ' is-active' : ''"
+       th:attr="aria-current=${activePage == 'report'} ? 'page' : null">
+        <span class="mobile-nav__icon" aria-hidden="true">+</span><span>Report</span>
+    </a>
+    <a class="mobile-nav__link" th:href="@{/track}"
+       th:classappend="${activePage == 'track'} ? ' is-active' : ''"
+       th:attr="aria-current=${activePage == 'track'} ? 'page' : null">
+        <span class="mobile-nav__icon" aria-hidden="true">⌕</span><span>Track</span>
+    </a>
+    <a class="mobile-nav__link" th:href="@{/safety-hub}"
+       th:classappend="${activePage == 'safety-hub'} ? ' is-active' : ''"
+       th:attr="aria-current=${activePage == 'safety-hub'} ? 'page' : null">
+        <span class="mobile-nav__icon" aria-hidden="true">◇</span><span>Safety Hub</span>
+    </a>
+</nav>
+
+<footer class="site-footer" th:fragment="footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__notice">AIRRS is not an emergency service. In danger, call 911.</p>
+        <p>Anonymous Incident Reporting and Response System</p>
+        <a class="site-footer__login" th:href="@{/login}">Authority/Admin login</a>
+    </div>
+</footer>
+</body>
+</html>
