@@ -59,19 +59,20 @@ public class GeminiSummarizer implements Summarizer {
 
             String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
                 + URLEncoder.encode(model, StandardCharsets.UTF_8)
-                + ":generateContent?key="
-                + URLEncoder.encode(apiKey, StandardCharsets.UTF_8);
+                + ":generateContent";
 
             HttpRequest req = HttpRequest.newBuilder()
                 .uri(URI.create(endpoint))
                 .timeout(Duration.ofSeconds(15))
                 .header("Content-Type", "application/json")
+                .header("x-goog-api-key", apiKey.trim())
                 .header("User-Agent", "airrs-java-webapp")
                 .POST(HttpRequest.BodyPublishers.ofString(JsonUtil.stringify(requestBody), StandardCharsets.UTF_8))
                 .build();
 
             HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+                System.out.println("Gemini HTTP " + resp.statusCode() + ": " + resp.body());
                 return fallback.summarize(cluster);
             }
 
@@ -99,7 +100,8 @@ public class GeminiSummarizer implements Summarizer {
             }
 
             return new AirrsModels.SummaryResult(text.trim(), "gemini");
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            System.out.println("Gemini failed: " + e.getClass().getSimpleName());
             return fallback.summarize(cluster);
         }
     }
